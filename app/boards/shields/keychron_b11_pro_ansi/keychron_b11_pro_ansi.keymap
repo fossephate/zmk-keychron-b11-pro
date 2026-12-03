@@ -5,7 +5,9 @@
  */
 
 /*
- * Keychron B11 Pro ANSI, stock keymap. Read from the stock 1.0.0 firmware image (6 layers, 70 positions,
+ * Keychron B11 Pro ANSI: Colemak-DH Matrix on the Mac side of the switch, QWERTY on the Windows side, Mac modifiers
+ * on both, and the Karabiner rules (Caps / Tab / Right Shift layers, Esc as `) moved into firmware.
+ * Built from the stock keymap below: Read from the stock 1.0.0 firmware image (6 layers, 70 positions,
  * same bindings), not designed: this is what the keyboard does out of the box. Copy and edit to taste.
  *
  * Position order is the shield's reading order (see the overlay): 14 + 14 + 13 + 13 + 11 keys, then five
@@ -110,25 +112,46 @@
         #binding-cells =<1>;
     };
 
+    /* Caps and Tab: tap = key, hold = layer. hold-preferred and a 1 s term match Karabiner's to_if_alone:
+     * any other key pressed while held means "hold", releasing alone within 1 s means "tap". */
+    ht_layer: ht_layer {
+        compatible = "zmk,behavior-hold-tap";
+        #binding-cells = <2>;
+        flavor = "hold-preferred";
+        tapping-term-ms = <1000>;
+        bindings = <&mo>, <&kp>;
+    };
+
+    /* Right Shift + key = digit: the morph masks Right Shift so the digit comes out unshifted. */
+#define RS_DIGIT(name, key) \
+    name: name { \
+        compatible = "zmk,behavior-mod-morph"; \
+        #binding-cells = <0>; \
+        bindings = <&kp key>, <&kp key>; \
+        mods = <(MOD_RSFT)>; \
+    };
+    RS_DIGIT(rs_n1, N1) RS_DIGIT(rs_n2, N2) RS_DIGIT(rs_n3, N3) RS_DIGIT(rs_n4, N4) RS_DIGIT(rs_n5, N5)
+    RS_DIGIT(rs_n6, N6) RS_DIGIT(rs_n7, N7) RS_DIGIT(rs_n8, N8) RS_DIGIT(rs_n9, N9) RS_DIGIT(rs_n0, N0)
+
     combos {
         compatible = "zmk,combos";
 
-        /* Keychron system combos, active while fn (layer 1 on Mac, 4 on Windows) is held. */
+        /* Keychron system combos, active while fn (layer 5) is held. */
         combo_jz {
             timeout-ms = <1000>;
-            layers = <1 4>;
+            layers = <5>;
             key-positions = <35 42>; // fn+j+z : recover (factory reset)
             bindings = <&kc_lp RCV>;
         };
         combo_xl {
             timeout-ms = <1000>;
-            layers = <1 4>;
+            layers = <5>;
             key-positions = <43 37>; // fn+x+l : F-row exchange
             bindings = <&kc_lp FN_EXG 0>;
         };
         combo_b {
             timeout-ms = <1000>;
-            layers = <1 4>;
+            layers = <5>;
             key-positions = <46>; // fn+b : battery level
             bindings = <&kc BATINFO>;
         };
@@ -181,22 +204,77 @@
 
     keymap {
         compatible = "zmk,keymap";
-        /* 0: Mac base (the Mac/Win switch, A26, holds layer 3 for Windows) */
-        mac_base_layer {
-            label = "mac_base";
+        /* 0: base, Mac side of the switch: Colemak-DH Matrix. Esc sends `/~ (tap Caps for Esc).
+         * Caps: tap Esc, hold layer 2. Tab: tap Tab, hold layer 3. Right Shift: Shift plus layer 4 (W..Q digits). */
+        base_layer {
+            label = "base";
             bindings = <
-            &kp ESC    &kp N1       &kp N2       &kp N3       &kp N4      &kp N5     &kp N6    &kp N7  &kp N8     &kp N9    &kp N0     &kp MINUS  &kp EQUAL  &kp BSPC
-            &kp TAB    &kp Q        &kp W        &kp E        &kp R       &kp T      &kp Y     &kp U   &kp I      &kp O     &kp P      &kp LBKT   &kp RBKT   &kp BSLH
-            &kp CAPS   &kp A        &kp S        &kp D        &kp F       &kp G      &kp H     &kp J   &kp K      &kp L     &kp SEMI   &kp SQT    &kp RET
-            &kp LSHFT  &kp Z        &kp X        &kp C        &kp V       &kp B      &kp N     &kp M   &kp COMMA  &kp DOT   &kp FSLH   &kp RSHFT  &kp UP
-            &kp LCTRL  &mo 1        &uc LALT     &uc LGUI     &kp SPACE   &kp SPACE  &uc RGUI  &mo 2   &kp LEFT   &kp DOWN  &kp RIGHT
-            &mo 3      &kc SEL_USB  &kc SEL_PPT  &kc SEL_BLE  &kc BATCHG
+            &kp GRAVE        &kp N1       &kp N2       &kp N3       &kp N4      &kp N5     &kp N6    &kp N7  &kp N8     &kp N9    &kp N0     &kp MINUS    &kp EQUAL  &kp BSPC
+            &ht_layer 3 TAB  &kp Q        &kp W        &kp F        &kp P       &kp B      &kp J     &kp L   &kp U      &kp Y     &kp SEMI   &kp LBKT     &kp RBKT   &kp BSLH
+            &ht_layer 2 ESC  &kp A        &kp R        &kp S        &kp T       &kp G      &kp M     &kp N   &kp E      &kp I     &kp O      &kp SQT      &kp RET
+            &kp LSHFT        &kp Z        &kp X        &kp C        &kp D       &kp V      &kp K     &kp H   &kp COMMA  &kp DOT   &kp FSLH   &lm 4 RSHFT  &kp UP
+            &kp LCTRL        &mo 5        &uc LALT     &uc LGUI     &kp SPACE   &kp SPACE  &uc RGUI  &mo 6   &kp LEFT   &kp DOWN  &kp RIGHT
+            &mo 1            &kc SEL_USB  &kc SEL_PPT  &kc SEL_BLE  &kc BATCHG
             >;
         };
 
-        /* 1: Mac fn, left of space: media and system keys, BT / 2.4G pairing on the Q row */
-        mac_fn_layer {
-            label = "mac_fn";
+        /* 1: QWERTY, held by the switch on its Windows side. Letters only; everything else falls through to base. */
+        qwerty_layer {
+            label = "qwerty";
+            bindings = <
+            &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans
+            &trans  &kp Q   &kp W   &kp E   &kp R   &kp T   &kp Y   &kp U   &kp I   &kp O   &kp P     &trans  &trans  &trans
+            &trans  &kp A   &kp S   &kp D   &kp F   &kp G   &kp H   &kp J   &kp K   &kp L   &kp SEMI  &trans  &trans
+            &trans  &kp Z   &kp X   &kp C   &kp V   &kp B   &kp N   &kp M   &trans  &trans  &trans    &trans  &trans
+            &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        /* 2: Caps held (Karabiner caps_arrows_mode): N E I O arrows, M Backspace, ' Forward Delete,
+         * physical M / Space / Tab send Hyper (Ctrl+Shift+Opt+Cmd) + m / space / tab. */
+        caps_layer {
+            label = "caps";
+            bindings = <
+            &trans                   &trans  &trans  &trans  &trans                     &trans                     &trans    &trans                 &trans    &trans  &trans     &trans   &trans  &trans
+            &kp LC(LS(LA(LG(TAB))))  &trans  &trans  &trans  &trans                     &trans                     &trans    &trans                 &trans    &trans  &trans     &trans   &trans  &trans
+            &trans                   &trans  &trans  &trans  &trans                     &trans                     &kp BSPC  &kp LEFT               &kp DOWN  &kp UP  &kp RIGHT  &kp DEL  &trans
+            &trans                   &trans  &trans  &trans  &trans                     &trans                     &trans    &kp LC(LS(LA(LG(M))))  &trans    &trans  &trans     &trans   &trans
+            &trans                   &trans  &trans  &trans  &kp LC(LS(LA(LG(SPACE))))  &kp LC(LS(LA(LG(SPACE))))  &trans    &trans                 &trans    &trans  &trans
+            &trans                   &trans  &trans  &trans  &trans
+            >;
+        };
+
+        /* 3: Tab held (Karabiner tab_mode): F = Cmd+Shift+F, P = Cmd+P, T = Ctrl+Shift+Opt+T, N E I O = Cmd+Opt+arrows */
+        tab_layer {
+            label = "tab";
+            bindings = <
+            &trans  &trans  &trans  &trans         &trans             &trans  &trans  &trans            &trans            &trans          &trans             &trans  &trans  &trans
+            &trans  &trans  &trans  &kp LG(LS(F))  &kp LG(P)          &trans  &trans  &trans            &trans            &trans          &trans             &trans  &trans  &trans
+            &trans  &trans  &trans  &trans         &kp LC(LS(LA(T)))  &trans  &trans  &kp LG(LA(LEFT))  &kp LG(LA(DOWN))  &kp LG(LA(UP))  &kp LG(LA(RIGHT))  &trans  &trans
+            &trans  &trans  &trans  &trans         &trans             &trans  &trans  &trans            &trans            &trans          &trans             &trans  &trans
+            &trans  &trans  &trans  &trans         &trans             &trans  &trans  &trans            &trans            &trans          &trans
+            &trans  &trans  &trans  &trans         &trans
+            >;
+        };
+
+        /* 4: Right Shift held: W F P / R S T / Z X C give 1-9, Q gives 0, without the shift (same physical keys as
+         * the Karabiner rule). Everything else falls through and stays shifted. */
+        rshift_num_layer {
+            label = "rshift_num";
+            bindings = <
+            &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            &trans  &rs_n0  &rs_n1  &rs_n2  &rs_n3  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            &trans  &trans  &rs_n4  &rs_n5  &rs_n6  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            &trans  &rs_n7  &rs_n8  &rs_n9  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        /* 5: fn, left of space: media and system keys, BT / 2.4G pairing on the Q row (stock Mac fn) */
+        fn_layer {
+            label = "fn";
             bindings = <
             &kp GRAVE  &kp C_BRI_DN    &kp C_BRI_UP    &kp C_AC_DESKTOP_SHOW_ALL_WINDOWS  &kp 0xc02a0      &kp C_AC_SEARCH  &kp C_AL_LOCK  &kp C_PREV  &kp C_PP  &kp C_NEXT  &kp C_MUTE  &kp C_VOL_DN       &kp C_VOL_UP  &trans
             &trans     &bt_pair_0 0 0  &bt_pair_1 0 0  &bt_pair_2 0 0                     &ppt_pair_0 0 0  &trans           &trans         &trans      &kp INS   &trans      &trans      &trans             &trans        &uc LG(LS(N4))
@@ -207,54 +285,15 @@
             >;
         };
 
-        /* 2: Mac fn2, right of space: F1-F12 on the number row */
-        mac_fn2_layer {
-            label = "mac_fn2";
+        /* 6: fn2, right of space: F1-F12 on the number row (stock Mac fn2) */
+        fn2_layer {
+            label = "fn2";
             bindings = <
             &kp LS(GRAVE)  &kp F1          &kp F2          &kp F3          &kp F4           &kp F5       &kp F6     &kp F7  &kp F8    &kp F9     &kp F10  &kp F11            &kp F12    &trans
             &trans         &bt_pair_0 0 0  &bt_pair_1 0 0  &bt_pair_2 0 0  &ppt_pair_0 0 0  &trans       &trans     &trans  &kp INS   &trans     &trans   &trans             &trans     &uc LG(LS(N4))
             &trans         &trans          &trans          &trans          &trans           &trans       &trans     &trans  &trans    &trans     &trans   &trans             &trans
             &trans         &trans          &trans          &trans          &trans           &kc BATINFO  &trans     &trans  &trans    &trans     &trans   &uc LG(LC(SPACE))  &kp PG_UP
             &trans         &trans          &trans          &trans          &trans           &trans       &kp RCTRL  &trans  &kp HOME  &kp PG_DN  &kp END
-            &none          &trans          &trans          &trans          &trans
-            >;
-        };
-
-        /* 3: Windows base, held by the Mac/Win switch: Win and Alt swapped to PC order */
-        win_base_layer {
-            label = "win_base";
-            bindings = <
-            &kp ESC    &kp N1       &kp N2       &kp N3       &kp N4      &kp N5     &kp N6    &kp N7  &kp N8     &kp N9    &kp N0     &kp MINUS  &kp EQUAL  &kp BSPC
-            &kp TAB    &kp Q        &kp W        &kp E        &kp R       &kp T      &kp Y     &kp U   &kp I      &kp O     &kp P      &kp LBKT   &kp RBKT   &kp BSLH
-            &kp CAPS   &kp A        &kp S        &kp D        &kp F       &kp G      &kp H     &kp J   &kp K      &kp L     &kp SEMI   &kp SQT    &kp RET
-            &kp LSHFT  &kp Z        &kp X        &kp C        &kp V       &kp B      &kp N     &kp M   &kp COMMA  &kp DOT   &kp FSLH   &kp RSHFT  &kp UP
-            &kp LCTRL  &mo 4        &kp LGUI     &kp LALT     &kp SPACE   &kp SPACE  &kp RALT  &mo 5   &kp LEFT   &kp DOWN  &kp RIGHT
-            &none      &kc SEL_USB  &kc SEL_PPT  &kc SEL_BLE  &kc BATCHG
-            >;
-        };
-
-        /* 4: Windows fn, left of space: F1-F12 on the number row */
-        win_fn_layer {
-            label = "win_fn";
-            bindings = <
-            &kp GRAVE  &kp F1          &kp F2          &kp F3          &kp F4           &kp F5       &kp F6     &kp F7  &kp F8    &kp F9     &kp F10  &kp F11      &kp F12    &trans
-            &trans     &bt_pair_0 0 0  &bt_pair_1 0 0  &bt_pair_2 0 0  &ppt_pair_0 0 0  &trans       &trans     &trans  &kp INS   &trans     &trans   &trans       &trans     &kp PSCRN
-            &trans     &trans          &trans          &trans          &trans           &trans       &trans     &trans  &trans    &trans     &trans   &trans       &trans
-            &trans     &trans          &trans          &trans          &trans           &kc BATINFO  &trans     &trans  &trans    &trans     &trans   &uc LG(DOT)  &kp PG_UP
-            &trans     &trans          &uc 0xf000      &trans          &trans           &trans       &kp RCTRL  &trans  &kp HOME  &kp PG_DN  &kp END
-            &none      &trans          &trans          &trans          &trans
-            >;
-        };
-
-        /* 5: Windows fn2, right of space: media and system keys */
-        win_fn2_layer {
-            label = "win_fn2";
-            bindings = <
-            &kp LS(GRAVE)  &kp C_BRI_DN    &kp C_BRI_UP    &uc LG(TAB)     &uc LG(E)        &kp C_AC_SEARCH  &uc LG(L)  &kp C_PREV  &kp C_PP  &kp C_NEXT  &kp C_MUTE  &kp C_VOL_DN  &kp C_VOL_UP  &trans
-            &trans         &bt_pair_0 0 0  &bt_pair_1 0 0  &bt_pair_2 0 0  &ppt_pair_0 0 0  &trans           &trans     &trans      &kp INS   &trans      &trans      &trans        &trans        &kp PSCRN
-            &trans         &trans          &trans          &trans          &trans           &trans           &trans     &trans      &trans    &trans      &trans      &trans        &trans
-            &trans         &trans          &trans          &trans          &trans           &kc BATINFO      &trans     &trans      &trans    &trans      &trans      &uc LG(DOT)   &kp PG_UP
-            &trans         &trans          &uc 0xf000      &trans          &trans           &trans           &kp RCTRL  &trans      &kp HOME  &kp PG_DN   &kp END
             &none          &trans          &trans          &trans          &trans
             >;
         };
