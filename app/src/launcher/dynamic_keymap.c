@@ -244,8 +244,12 @@ void dynamic_keymap_reset(bool save) {
             for (int column = 0; column < MATRIX_COLS; column++) {
                 dynamic_keymap_set_keycode_no_update(
                     layer, row, column, keycode_at_keymap_location_raw(layer, row, column));
-                set_zmk_keymap(layer, row, column,
-                               keycode_at_keymap_location_raw(layer, row, column));
+                // Boot path (save == false) only refreshes the Launcher copy: the live keymap already is the
+                // compiled one, and the keycode round-trip turns behaviors it has no keycode for (hold-taps,
+                // mod-morphs, &kc mode keys, and &lt / layer_mod via a shadowed loop variable) into &none.
+                if (save)
+                    set_zmk_keymap(layer, row, column,
+                                   keycode_at_keymap_location_raw(layer, row, column));
             }
         }
 #endif
